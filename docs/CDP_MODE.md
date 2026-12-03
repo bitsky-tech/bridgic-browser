@@ -18,6 +18,26 @@ bridgic-browser open https://example.com --cdp "ws://localhost:9222/..."
 bridgic-browser search "query" --cdp 9222
 ```
 
+## Connect to a hosted browser
+
+A hosted browser service can provide a browser-level `wss://` URL that includes
+a path and query string. Pass the complete URL to `cdp` without changing it.
+See the [Cloudbrowser connection guide](https://cloudbrowser.tv/docs/connections)
+for an example of obtaining the link from a hosted Chrome instance.
+
+Keep credential-bearing URLs out of source control. Reading the endpoint from
+the environment avoids putting it in the script:
+
+```python
+import os
+
+from bridgic.browser import Browser
+
+browser = Browser(cdp=os.environ["BROWSER_CDP_URL"])
+await browser.navigate_to("https://example.com")
+await browser.close()
+```
+
 > **Lazy resolution.** The SDK's `Browser(cdp=...)` constructor does not perform any network I/O — it merely stores the raw value. The input is normalised to a `ws://` URL (via `/json/version` probes for port / http / auto) on the first `await browser._start()`, which is also what `await browser.navigate_to(...)` / `await browser.search(...)` trigger automatically. This makes `Browser(cdp="auto")` safe to construct inside a running event loop. A malformed value raises `InvalidInputError` on first use, not at construction time.
 
 ## Starting Chrome with CDP enabled
